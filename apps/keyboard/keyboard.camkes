@@ -48,7 +48,7 @@ assembly {
 		 * in either same or different components.
 		 */
 		keyboard.t_attributes = "0x1CE:0x1D0";
-		dumb.s_attributes = "0x123:0x456";
+		dumb.s_attributes = "0x400:0x500";
 
 		/* The keyboard triggers interrupt 1 when data is available. */
 		keyboard.interrupt_irq_number = 1;
