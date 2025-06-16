@@ -20,6 +20,12 @@ endif()
 set(PICOSERVER_IP_ADDR "" CACHE STRING "IP address for the Picoserver component")
 
 DeclareCAmkESComponent(
+    PciInit
+    SOURCES
+    components/PciInit/src/main.c
+)
+
+DeclareCAmkESComponent(
     Echo
     SOURCES
     components/Echo/src/echo.c

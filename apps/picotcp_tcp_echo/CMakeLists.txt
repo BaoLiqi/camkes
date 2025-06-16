@@ -23,6 +23,12 @@ file(GLOB sources ${CMAKE_CURRENT_LIST_DIR}/components/Echo/src/*)
 DeclareCAmkESComponent(Echo SOURCES ${sources} INCLUDES components/include/)
 CAmkESAddCPPInclude("${CMAKE_CURRENT_LIST_DIR}/components/Echo/src/")
 
+DeclareCAmkESComponent(
+    PciInit
+    SOURCES
+    components/PciInit/src/main.c
+)
+
 if(KernelSel4ArchX86_64)
 
     DeclareCAmkESComponent(Ethdriver82574DF SOURCES x86_64_eth_init.c LIBS "${ETHDRIVER_LIBS}")

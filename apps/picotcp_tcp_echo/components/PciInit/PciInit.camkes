@@ -1,0 +1,4 @@
+component PciInit {
+    control;
+    uses PCIConfig cfg;
+}
