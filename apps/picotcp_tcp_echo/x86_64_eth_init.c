@@ -21,9 +21,9 @@ int ethif_init(struct eth_driver *eth_driver, ps_io_ops_t *io_ops)
     };
 
     eth_config->irq_info[0] = (ps_irq_t) {
-        .type = PS_IOAPIC, .ioapic = { .ioapic = 0, .pin = 20,
+        .type = PS_IOAPIC, .ioapic = { .ioapic = 0, .pin = 11,
                                        .level = 1, .polarity = 1,
-                                       .vector = 20
+                                       .vector = 11
                                      }
     };
 
