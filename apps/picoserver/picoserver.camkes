@@ -6,9 +6,11 @@
 
 import <std_connector.camkes>;
 import <global-connectors.camkes>;
+import <PCIConfigIO/PCIConfigIO.camkes>;
 import <Ethdriver/Ethdriver.camkes>;
 import <PicoServer/PicoServer.camkes>;
 import <TimeServer/TimeServer.camkes>;
+import "components/PciInit/PciInit.camkes";
 #include <camkes-picotcp-base.h>
 
 component Echo {
@@ -51,6 +53,11 @@ assembly {
 #ifdef KernelArchX86
         component Ethdriver82574 ethdriver;
         component HWEthDriver82574 hwethdriver;
+
+        component PCIConfigIO global_pci_cfg;
+        component PciInit pci_init;
+        component SerialServer serial_server;
+
 #endif /* KernelArchX86 */
 
         /* Timer component */
@@ -63,6 +70,10 @@ assembly {
 #ifdef KernelArchX86
         connection seL4HardwareMMIO ethdrivermmio(from ethdriver.EthDriver, to hwethdriver.mmio);
         connection seL4HardwareInterrupt hwethirq(from hwethdriver.irq, to ethdriver.irq);
+        connection seL4RPCCall pci_cfg_connect(from pci_init.cfg, to global_pci_cfg.pci_config);
+        connection seL4SerialServer pciconfigio_putchar(from global_pci_cfg.putchar, to serial_server.processed_putchar);
+        connection seL4TimeServer timeout_conn(from serial_server.timeout, to time_server.the_timer);
+
 #endif /* KernelArchX86 */
         picotcp_base_connections(picoserver, pico_base, time_server.the_timer)
 
@@ -92,7 +103,7 @@ assembly {
         ethdriver.simple_untyped20_pool = 2;
         ethdriver.heap_size = 0x10000;
         ethdriver.dma_pool = 0x200000;
-
+        
         time_server.timers_per_client = 8;
 
         /*
@@ -104,20 +115,20 @@ assembly {
          * different components, this determines the client ID of this component with respect to
          * the PicoServer component
          */
-        echo.echo_control_attributes = "1";
-        echo.echo_recv_attributes = "1";
+        echo.echo_control_attributes = "0";
+        echo.echo_recv_attributes = "0";
+        echo.echo_send_attributes = "0";
         echo.echo_recv_shmem_size = 0x1000;
-        echo.echo_send_attributes = "1";
         echo.echo_send_shmem_size = 0x1000;
         echo.ip_addr = PICOSERVER_IP_ADDR;
 
         /*
          * Listener config
          */
-        listener.listener_control_attributes = "2";
-        listener.listener_recv_attributes = "2";
+        listener.listener_control_attributes = "1";
+        listener.listener_recv_attributes = "1";
+        listener.listener_send_attributes = "1";
         listener.listener_recv_shmem_size = 0x1000;
-        listener.listener_send_attributes = "2";
         listener.listener_send_shmem_size = 0x1000;
         listener.ip_addr = PICOSERVER_IP_ADDR;
 
@@ -139,17 +150,15 @@ assembly {
 
 #ifdef KernelArchX86
         /* Ethernet card configuration */
-        hwethdriver.mmio_paddr = 0xf7f00000;
+        hwethdriver.mmio_paddr = 0xfeb80000;
         hwethdriver.mmio_size = 0x20000;
         hwethdriver.irq_irq_type = "pci";
         hwethdriver.irq_irq_ioapic = 0;
-        hwethdriver.irq_irq_ioapic_pin = 20;
-        hwethdriver.irq_irq_vector = 20;
+        hwethdriver.irq_irq_ioapic_pin = 11;
+        hwethdriver.irq_irq_vector = 22;
 
         /* Ethernet driver configuration */
-        ethdriver.iospaces = "0x12:0x0:0x19:0";
-        ethdriver.iospace_id = 0x12;
-        ethdriver.pci_bdf = "0:0x19.0";
+        ethdriver.iospaces = "0x10:0x0:0x2:0";
 #endif /* KernelArchX86 */
 
         /* ARM */
