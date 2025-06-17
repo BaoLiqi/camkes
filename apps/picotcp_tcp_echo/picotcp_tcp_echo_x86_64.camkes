@@ -180,7 +180,7 @@ assembly {
          * PicoServer config
          */
         /* IP address to assign to the networking device */
-        picotcp_base_configuration(picoserver, pico_base, "", "10.0.0.2")
+        picotcp_base_configuration(picoserver, pico_base, PICOSERVER_IP_ADDR, "0.0.0.0")
         picoserver.heap_size = PICOSERVER_HEAP_SIZE;
 
         echo.echo_control_attributes = "0";
